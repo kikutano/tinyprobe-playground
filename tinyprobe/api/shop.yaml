@@ -1,0 +1,6 @@
+# The shop of tinyprobe-playground, stage 1: the catalog.
+base_url: ${baseUrl}
+
+endpoints:
+  list_products:
+    path: /products
