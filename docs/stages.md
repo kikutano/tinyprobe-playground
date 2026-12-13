@@ -21,10 +21,10 @@ The shop: `GET /products`.
 
 The shop: `GET /products/{id}`, and filters (`category`, `q`, `minPrice`, `maxPrice`, `inStock`) and pages (`page`, `pageSize`) on `GET /products`.
 
-- [ ] An agent updates the tinyprobe project of stage 1 for the new routes (the "end of a pull request" case): `get_product` with `id` declared as a required param, the query parameters of `list_products`, and workflow steps for a filter, a page, a product, a missing product (`404`) and a page size that is refused (`400`); `tinyprobe run` passes.
-- [ ] In the app, an endpoint's values are grouped as **Path** and **Query**; a query parameter left empty is not sent.
-- [ ] The line under the URL shows the request as it will be sent, query included, as you type: `Sends http://localhost:5180/products?category=coffee&pageSize=2`.
-- [ ] A path value left empty is required: Send says so instead of sending `/products/${id}`.
-- [ ] The values typed stay when you open another endpoint and come back, and when the window comes back to the front; **Clear the values** empties them.
-- [ ] A `404` and a `400` show their status in color and their problem body formatted.
+- [x] An agent updates the tinyprobe project of stage 1 for the new routes (the "end of a pull request" case): `get_product` with `id` declared as a required param, the query parameters of `list_products`, and workflow steps for a filter, a page, a product, a missing product (`404`) and a page size that is refused (`400`); `tinyprobe run` passes.
+- [x] In the app, an endpoint's values are grouped as **Path** and **Query**; a query parameter left empty is not sent.
+- [x] The line under the URL shows the request as it will be sent, query included, as you type: `Sends http://localhost:5180/products?category=coffee&pageSize=2`.
+- [x] A path value left empty is required: Send says so instead of sending `/products/${id}`.
+- [x] The values typed stay when you open another endpoint and come back, and when the window comes back to the front; **Clear the values** empties them.
+- [x] A `404` and a `400` show their status in color and their problem body formatted.
 
