@@ -42,15 +42,38 @@ What to check at each stage, from a user's point of view: [docs/stages.md](docs/
 
 ### `GET /products`
 
-Every product of the catalog, in an envelope that keeps its shape when filters and pages arrive:
+The catalog, filtered and one page at a time, in an envelope that says how many products match in all:
 
 ```json
 {
   "items": [
     { "id": 1, "name": "Ceramic mug", "category": "kitchen", "price": 12.5, "currency": "EUR", "stock": 40 }
   ],
-  "total": 8
+  "total": 8,
+  "page": 1,
+  "pageSize": 20
 }
+```
+
+Every query parameter is optional:
+
+| Parameter | What it does |
+|---|---|
+| `category` | Only the products of a category: `kitchen`, `coffee`, `outdoor` (case does not matter). |
+| `q` | Only the products whose name contains this text. |
+| `minPrice`, `maxPrice` | A price range, both ends included. |
+| `inStock` | `true`: only what is in stock; `false`: only what is sold out. |
+| `page` | The page, from 1 (default 1). |
+| `pageSize` | Products per page, from 1 to 50 (default 20). |
+
+A page below 1, a page size outside 1–50 or a minimum price above the maximum answer `400` with the errors by field (`application/problem+json`): `{ "errors": { "pageSize": ["The page size goes from 1 to 50."] } }`.
+
+### `GET /products/{id}`
+
+One product, or `404` with a problem body (`application/problem+json`, RFC 9457):
+
+```json
+{ "title": "Product not found", "status": 404, "detail": "No product has the id 99." }
 ```
 
 The data is in memory: every start begins from the same eight products.

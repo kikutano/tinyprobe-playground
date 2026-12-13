@@ -22,4 +22,75 @@ public sealed class ProductsTests(WebApplicationFactory<Program> factory) : ICla
         Assert.Equal(12.50m, first.GetProperty("price").GetDecimal());
         Assert.Equal("EUR", first.GetProperty("currency").GetString());
     }
+
+    [Fact]
+    public async Task ListProducts_FiltersByCategoryAndText()
+    {
+        using var json = await GetJson("/products?category=coffee&q=beans");
+
+        Assert.Equal(2, json.RootElement.GetProperty("total").GetInt32());
+        var names = json.RootElement.GetProperty("items").EnumerateArray().Select(p => p.GetProperty("name").GetString()).ToList();
+        Assert.Equal(["Ethiopia coffee beans, 250 g", "Colombia coffee beans, 1 kg"], names);
+    }
+
+    [Fact]
+    public async Task ListProducts_FiltersByPriceAndStock()
+    {
+        using var json = await GetJson("/products?minPrice=10&maxPrice=20&inStock=true");
+
+        var ids = json.RootElement.GetProperty("items").EnumerateArray().Select(p => p.GetProperty("id").GetInt32()).ToList();
+        Assert.Equal([1], ids);
+    }
+
+    [Fact]
+    public async Task ListProducts_ReturnsOnePageAndTheTotal()
+    {
+        using var json = await GetJson("/products?page=3&pageSize=3");
+
+        Assert.Equal(8, json.RootElement.GetProperty("total").GetInt32());
+        Assert.Equal(3, json.RootElement.GetProperty("page").GetInt32());
+        Assert.Equal(3, json.RootElement.GetProperty("pageSize").GetInt32());
+        var ids = json.RootElement.GetProperty("items").EnumerateArray().Select(p => p.GetProperty("id").GetInt32()).ToList();
+        Assert.Equal([7, 8], ids);
+    }
+
+    [Theory]
+    [InlineData("/products?page=0", "page")]
+    [InlineData("/products?pageSize=51", "pageSize")]
+    [InlineData("/products?minPrice=30&maxPrice=10", "minPrice")]
+    public async Task ListProducts_RejectsAWrongPageOrPriceRange(string url, string field)
+    {
+        var response = await factory.CreateClient().GetAsync(url);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True(json.RootElement.GetProperty("errors").TryGetProperty(field, out _));
+    }
+
+    [Fact]
+    public async Task GetProduct_ReturnsTheProduct()
+    {
+        using var json = await GetJson("/products/5");
+
+        Assert.Equal("Hand grinder", json.RootElement.GetProperty("name").GetString());
+        Assert.Equal(54.00m, json.RootElement.GetProperty("price").GetDecimal());
+    }
+
+    [Fact]
+    public async Task GetProduct_AnswersNotFoundWithAProblem()
+    {
+        var response = await factory.CreateClient().GetAsync("/products/99");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("Product not found", json.RootElement.GetProperty("title").GetString());
+    }
+
+    private async Task<JsonDocument> GetJson(string url)
+    {
+        var response = await factory.CreateClient().GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+    }
 }

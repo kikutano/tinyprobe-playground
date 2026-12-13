@@ -16,4 +16,16 @@ public sealed class ProductCatalog
     ];
 
     public IReadOnlyList<Product> All() => _products;
+
+    public Product? Get(int id) => _products.Find(p => p.Id == id);
+
+    /// <summary>The products that match every filter given, in the catalog's order. A null filter matches all.</summary>
+    public IReadOnlyList<Product> Find(string? category, string? text, decimal? minPrice, decimal? maxPrice, bool? inStock) =>
+        _products
+            .Where(p => category is null || string.Equals(p.Category, category, StringComparison.OrdinalIgnoreCase))
+            .Where(p => text is null || p.Name.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .Where(p => minPrice is null || p.Price >= minPrice)
+            .Where(p => maxPrice is null || p.Price <= maxPrice)
+            .Where(p => inStock is null || (p.Stock > 0) == inStock)
+            .ToList();
 }
