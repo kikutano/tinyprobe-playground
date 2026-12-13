@@ -11,8 +11,20 @@ What to check at each stage, from a user's point of view, before the next one. A
 
 The shop: `GET /products`.
 
-- [ ] Start the shop: `dotnet run --project src/Shop.Api`.
-- [ ] An agent, given the prompt of the README, creates `tinyprobe/` with an API file for the shop, an environment with `baseUrl: http://localhost:5180`, and a workflow that checks the catalog; `tinyprobe run tinyprobe/workflows -e tinyprobe/env.local.yaml` passes.
-- [ ] Open the tinyprobe app on this folder: the shop's endpoint is the first thing you see, not a workflow.
-- [ ] Pick the endpoint and send it: the response shows the status (`200`), the time, the size and the body, formatted.
-- [ ] Without any tinyprobe file yet, the app tells you to let your AI create the project, with the prompt and the MCP setup to copy.
+- [x] Start the shop: `dotnet run --project src/Shop.Api`.
+- [x] An agent, given the prompt of the README, creates `tinyprobe/` with an API file for the shop, an environment with `baseUrl: http://localhost:5180`, and a workflow that checks the catalog; `tinyprobe run tinyprobe/workflows -e tinyprobe/env.local.yaml` passes.
+- [x] Open the tinyprobe app on this folder: the shop's endpoint is the first thing you see, not a workflow.
+- [x] Pick the endpoint and send it: the response shows the status (`200`), the time, the size and the body, formatted.
+- [x] Without any tinyprobe file yet, the app tells you to let your AI create the project, with the prompt and the MCP setup to copy.
+
+## Stage 2: path and query parameters
+
+The shop: `GET /products/{id}`, and filters (`category`, `q`, `minPrice`, `maxPrice`, `inStock`) and pages (`page`, `pageSize`) on `GET /products`.
+
+- [x] An agent updates the tinyprobe project of stage 1 for the new routes (the "end of a pull request" case): `get_product` with `id` declared as a required param, the query parameters of `list_products`, and workflow steps for a filter, a page, a product, a missing product (`404`) and a page size that is refused (`400`); `tinyprobe run` passes.
+- [x] In the app, an endpoint's values are grouped as **Path** and **Query**; a query parameter left empty is not sent.
+- [x] The line under the URL shows the request as it will be sent, query included, as you type: `Sends http://localhost:5180/products?category=coffee&pageSize=2`.
+- [x] A path value left empty is required: Send says so instead of sending `/products/${id}`.
+- [x] The values typed stay when you open another endpoint and come back, and when the window comes back to the front; **Clear the values** empties them.
+- [x] A `404` and a `400` show their status in color and their problem body formatted.
+
