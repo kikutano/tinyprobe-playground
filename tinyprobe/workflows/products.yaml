@@ -1,0 +1,144 @@
+name: Products
+description: >-
+  The catalog of the shop: GET /products with its filters and pages, and GET /products/{id}.
+  The data is in memory, so every start has the same eight products.
+import:
+  - ../api/shop.yaml
+
+steps:
+  - name: Without filters, the first page lists the eight seed products
+    call: list_products
+    expect:
+      status: 200
+      headers:
+        Content-Type: { contains: application/json }
+      body:
+        $: { schema: ../schemas/product-page.json }
+        $.total: 8
+        $.page: 1
+        $.pageSize: 20
+        $.items[0]: { eq: { id: 1, name: Ceramic mug, category: kitchen, price: 12.5, currency: EUR, stock: 40 } }
+        $.items[6]: { eq: { id: 7, name: "Espresso cups, set of 2", category: kitchen, price: 16.4, currency: EUR, stock: 0 } }
+        $.items[7]: { eq: { id: 8, name: "Colombia coffee beans, 1 kg", category: coffee, price: 31.5, currency: EUR, stock: 18 } }
+        $.items[8]: { exists: false }
+
+  - name: The category (in any case) and the text in the name filter together
+    call: list_products
+    with:
+      category: Coffee
+      q: beans
+    expect:
+      status: 200
+      body:
+        $.total: 2
+        $.items[0].name: "Ethiopia coffee beans, 250 g"
+        $.items[1].name: "Colombia coffee beans, 1 kg"
+        $.items[2]: { exists: false }
+
+  - name: The price range includes both ends and combines with the stock filter
+    call: list_products
+    for_each:
+      - { minPrice: 10, maxPrice: 20, inStock: true, productId: 1 }    # Ceramic mug, 12.50, in stock
+      - { minPrice: 10, maxPrice: 20, inStock: false, productId: 7 }   # Espresso cups, 16.40, sold out
+      - { minPrice: 12.5, maxPrice: 12.5, inStock: true, productId: 1 }   # a range of one price
+    expect:
+      status: 200
+      body:
+        $.total: 1
+        $.items[0].id: ${productId}
+        $.items[1]: { exists: false }
+
+  - name: The third page of three holds the last two products and the total of the catalog
+    call: list_products
+    with:
+      page: 3
+      pageSize: 3
+    expect:
+      status: 200
+      body:
+        $: { schema: ../schemas/product-page.json }
+        $.total: 8
+        $.page: 3
+        $.pageSize: 3
+        $.items[0].id: 7
+        $.items[1].id: 8
+        $.items[2]: { exists: false }
+
+  - name: A page past the end is empty but still gives the total, also one far past it
+    call: list_products
+    for_each:
+      - { page: 4, pageSize: 3 }
+      - { page: 2147483647, pageSize: 50 }   # its offset does not fit in 32 bits
+    expect:
+      status: 200
+      body:
+        $.total: 8
+        $.page: ${page}
+        $.items: []
+
+  - name: A wrong page, page size or price range is refused with the field in error
+    call: list_products
+    for_each:
+      - { page: 0, errors: { page: [The page starts at 1.] } }
+      - { pageSize: 0, errors: { pageSize: [The page size goes from 1 to 50.] } }
+      - { pageSize: 51, errors: { pageSize: [The page size goes from 1 to 50.] } }
+      - { minPrice: 30, maxPrice: 10, errors: { minPrice: [The minimum price is above the maximum price.] } }
+    expect:
+      status: 400
+      headers:
+        Content-Type: { contains: application/problem+json }
+      body:
+        $.status: 400
+        $.errors: ${errors}
+
+  - name: A value that is not a number or a boolean is refused with a problem body
+    call: list_products
+    for_each:
+      - { inStock: "yes" }
+      - { page: abc }
+    expect:
+      status: 400
+      headers:
+        Content-Type: { contains: application/problem+json }
+      body:
+        $.status: 400
+
+  - name: A product is read by its id
+    call: get_product
+    with:
+      id: 5
+    expect:
+      status: 200
+      headers:
+        Content-Type: { contains: application/json }
+      body:
+        $: { schema: ../schemas/product-page.json#/$defs/Product }
+        $.id: 5
+        $.name: Hand grinder
+        $.category: kitchen
+        $.price: 54
+        $.stock: 7
+
+  - name: A missing product answers 404 with a problem body
+    call: get_product
+    with:
+      id: 99
+    expect:
+      status: 404
+      headers:
+        Content-Type: { contains: application/problem+json }
+      body:
+        $.status: 404
+        $.title: Product not found
+        $.detail: No product has the id 99.
+
+  - name: An id that is not a number answers 404 with a problem body
+    call: get_product
+    with:
+      id: abc
+    expect:
+      status: 404
+      headers:
+        Content-Type: { contains: application/problem+json }
+      body:
+        $.status: 404
