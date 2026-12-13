@@ -64,16 +64,16 @@ steps:
         $.items[1].id: 8
         $.items[2]: { exists: false }
 
-  - name: A page past the end is empty but still gives the total
+  - name: A page past the end is empty but still gives the total, also one far past it
     call: list_products
-    with:
-      page: 4
-      pageSize: 3
+    for_each:
+      - { page: 4, pageSize: 3 }
+      - { page: 2147483647, pageSize: 50 }   # its offset does not fit in 32 bits
     expect:
       status: 200
       body:
         $.total: 8
-        $.page: 4
+        $.page: ${page}
         $.items: []
 
   - name: A wrong page, page size or price range is refused with the field in error
@@ -90,6 +90,18 @@ steps:
       body:
         $.status: 400
         $.errors: ${errors}
+
+  - name: A value that is not a number or a boolean is refused with a problem body
+    call: list_products
+    for_each:
+      - { inStock: "yes" }
+      - { page: abc }
+    expect:
+      status: 400
+      headers:
+        Content-Type: { contains: application/problem+json }
+      body:
+        $.status: 400
 
   - name: A product is read by its id
     call: get_product
@@ -119,3 +131,14 @@ steps:
         $.status: 404
         $.title: Product not found
         $.detail: No product has the id 99.
+
+  - name: An id that is not a number answers 404 with a problem body
+    call: get_product
+    with:
+      id: abc
+    expect:
+      status: 404
+      headers:
+        Content-Type: { contains: application/problem+json }
+      body:
+        $.status: 404
