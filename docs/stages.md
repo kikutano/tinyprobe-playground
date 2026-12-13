@@ -11,11 +11,11 @@ What to check at each stage, from a user's point of view, before the next one. A
 
 The shop: `GET /products`.
 
-- [ ] Start the shop: `dotnet run --project src/Shop.Api`.
-- [ ] An agent, given the prompt of the README, creates `tinyprobe/` with an API file for the shop, an environment with `baseUrl: http://localhost:5180`, and a workflow that checks the catalog; `tinyprobe run tinyprobe/workflows -e tinyprobe/env.local.yaml` passes.
-- [ ] Open the tinyprobe app on this folder: the shop's endpoint is the first thing you see, not a workflow.
-- [ ] Pick the endpoint and send it: the response shows the status (`200`), the time, the size and the body, formatted.
-- [ ] Without any tinyprobe file yet, the app tells you to let your AI create the project, with the prompt and the MCP setup to copy.
+- [x] Start the shop: `dotnet run --project src/Shop.Api`.
+- [x] An agent, given the prompt of the README, creates `tinyprobe/` with an API file for the shop, an environment with `baseUrl: http://localhost:5180`, and a workflow that checks the catalog; `tinyprobe run tinyprobe/workflows -e tinyprobe/env.local.yaml` passes.
+- [x] Open the tinyprobe app on this folder: the shop's endpoint is the first thing you see, not a workflow.
+- [x] Pick the endpoint and send it: the response shows the status (`200`), the time, the size and the body, formatted.
+- [x] Without any tinyprobe file yet, the app tells you to let your AI create the project, with the prompt and the MCP setup to copy.
 
 ## Stage 2: path and query parameters
 
