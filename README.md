@@ -27,7 +27,7 @@ No agent at hand? The [`reference`](https://github.com/kikutano/tinyprobe-playgr
 | Stage | Routes | Status |
 |---|---|---|
 | 1 | `GET /products`: the catalog | ✓ |
-| 2 | `GET /products/{id}`, filters and pages in the query | |
+| 2 | `GET /products/{id}`, filters and pages in the query | ✓ |
 | 3 | `POST /products`, with validation errors (`400`, `422`) | |
 | 4 | Login and a bearer token | |
 | 5 | `PUT`, `PATCH`, `DELETE`: the whole life of a product | |
