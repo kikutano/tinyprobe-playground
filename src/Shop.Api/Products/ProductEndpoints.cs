@@ -22,7 +22,10 @@ public static class ProductEndpoints
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
             var matching = catalog.Find(query.Category, query.Q, query.MinPrice, query.MaxPrice, query.InStock);
-            var items = matching.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            // The offset as a long: for a very large page, (page - 1) * pageSize overflows an int, and Skip would take a
+            // negative count as 0 and answer the first page.
+            var skip = (int)Math.Min((long)(page - 1) * pageSize, matching.Count);
+            var items = matching.Skip(skip).Take(pageSize).ToList();
             return Results.Ok(new ProductPage(items, matching.Count, page, pageSize));
         });
 

@@ -66,7 +66,7 @@ Every query parameter is optional:
 | `page` | The page, from 1 (default 1). |
 | `pageSize` | Products per page, from 1 to 50 (default 20). |
 
-A page below 1, a page size outside 1–50 or a minimum price above the maximum answer `400` with the errors by field (`application/problem+json`): `{ "errors": { "pageSize": ["The page size goes from 1 to 50."] } }`.
+A page below 1, a page size outside 1–50 or a minimum price above the maximum answer `400` with the errors by field (`application/problem+json`): `{ "errors": { "pageSize": ["The page size goes from 1 to 50."] } }`. A value that is not a number, or not `true` or `false` for `inStock` (`page=abc`), answers `400` with a problem body too.
 
 ### `GET /products/{id}`
 
@@ -75,6 +75,8 @@ One product, or `404` with a problem body (`application/problem+json`, RFC 9457)
 ```json
 { "title": "Product not found", "status": 404, "detail": "No product has the id 99." }
 ```
+
+An id that is not a number (`/products/abc`) answers `404` with a problem body too.
 
 The data is in memory: every start begins from the same eight products.
 
