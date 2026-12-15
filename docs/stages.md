@@ -33,4 +33,11 @@ The shop: `GET /products/{id}`, and filters (`category`, `q`, `minPrice`, `maxPr
 
 The shop: `POST /products`, which answers `201` with a `Location`, `422` with the errors by field for values that break the rules, and `400` for a body that is not JSON or a value of the wrong type.
 
-- [ ] An agent updates the tinyprobe project of stage 2 for the new route: `create_product` with its fields declared as params, and workflow steps for a product created and read back by the id it saved, values that are refused (`422`, with the field in error) and a value of the wrong type (`400`). The workflows that count products tolerate the ones created, since the shop cannot delete one yet: `tinyprobe run` passes twice in a row against the same shop.
+- [x] An agent updates the tinyprobe project of stage 2 for the new route: `create_product` with its fields declared as params, and workflow steps for a product created and read back by the id it saved, values that are refused (`422`, with the field in error) and a value of the wrong type (`400`). The workflows that count products tolerate the ones created, since the shop cannot delete one yet: `tinyprobe run` passes twice in a row against the same shop.
+- [x] In the app, `create_product` shows its body values as a group of their own, **Body**, next to Path and Query: the required ones (`name`, `category`, `price`) are marked, and the ones with a default show it (`currency: EUR`, `stock: 0`).
+- [x] Under the values, the body shows as it will be sent, as you type: `{ "name": "Moka pot", "category": "kitchen", "price": 29.9, "currency": "EUR", "stock": 0 }`. A number stays a number (`29.9`, not `"29.9"`), and a text that looks like one stays text when it is quoted.
+- [x] A required body value left empty: Send says so instead of sending `"name": "${name}"`.
+- [x] A `201` shows its status, the `Location` header (`/products/9`) and the product created.
+- [x] A `422` reads easily: each field in error with its message (`category`: The category is one of kitchen, coffee, outdoor.), before the raw body.
+- [x] A `400` (`"price": "cheap"`) shows its status and the problem's title and detail first; the long `exception` of a backend in Development is folded, not in the way.
+- [x] The body values typed stay like the path and query values when you open another endpoint and come back; **Clear the values** empties them too.
