@@ -78,7 +78,27 @@ One product, or `404` with a problem body (`application/problem+json`, RFC 9457)
 
 An id that is not a number (`/products/abc`) answers `404` with a problem body too.
 
-The data is in memory: every start begins from the same eight products.
+### `POST /products`
+
+A new product, at the end of the catalog with the next id. `name`, `category` and `price` are required; `currency` and `stock` are optional (`EUR` and `0`):
+
+```json
+{ "name": "Moka pot, 3 cups", "category": "kitchen", "price": 29.9, "stock": 5 }
+```
+
+It answers `201` with the product and its `Location` (`/products/9`). Values that break the rules answer `422` with the errors by field (`application/problem+json`): `{ "errors": { "category": ["The category is one of kitchen, coffee, outdoor."] } }`.
+
+| Field | Rule |
+|---|---|
+| `name` | Required, at most 100 characters (spaces around it are trimmed). |
+| `category` | Required: `kitchen`, `coffee` or `outdoor` (case does not matter). |
+| `price` | Required, above 0, at most two decimals. |
+| `currency` | `EUR`, the only currency of the shop. |
+| `stock` | 0 or more. |
+
+A body that is not JSON, or a value of the wrong type (`"price": "cheap"`, `"stock": 1.5`), answers `400` with a problem body.
+
+The data is in memory: every start begins from the same eight products, and a product added lasts until the shop stops.
 
 ## Development
 

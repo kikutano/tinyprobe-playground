@@ -28,3 +28,9 @@ The shop: `GET /products/{id}`, and filters (`category`, `q`, `minPrice`, `maxPr
 - [x] The values typed stay when you open another endpoint and come back, and when the window comes back to the front; **Clear the values** empties them.
 - [x] A `404` and a `400` show their status in color and their problem body formatted.
 
+
+## Stage 3: a body and validation errors
+
+The shop: `POST /products`, which answers `201` with a `Location`, `422` with the errors by field for values that break the rules, and `400` for a body that is not JSON or a value of the wrong type.
+
+- [ ] An agent updates the tinyprobe project of stage 2 for the new route: `create_product` with its fields declared as params, and workflow steps for a product created and read back by the id it saved, values that are refused (`422`, with the field in error) and a value of the wrong type (`400`). The workflows that count products tolerate the ones created, since the shop cannot delete one yet: `tinyprobe run` passes twice in a row against the same shop.
