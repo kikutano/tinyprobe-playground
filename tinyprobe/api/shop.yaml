@@ -13,6 +13,26 @@ endpoints:
     path: /products
     query: [category, q, minPrice, maxPrice, inStock, page, pageSize]
 
+  # POST /products: a new product, 201 with a Location header and the product. Values that break the rules answer 422
+  # with the errors by field: name (required, at most 100 characters), category (kitchen, coffee or outdoor), price
+  # (above 0, two decimals at most), currency (EUR only), stock (0 or more). A body that is not JSON, or a value of
+  # the wrong type, answers 400 with a problem body.
+  create_product:
+    method: POST
+    path: /products
+    params:
+      name:
+      category:
+      price:
+      currency: EUR
+      stock: 0
+    body:
+      name: ${name}
+      category: ${category}
+      price: ${price}
+      currency: ${currency}
+      stock: ${stock}
+
   # GET /products/{id}: one product, or 404 with a problem body (application/problem+json).
   get_product:
     path: /products/${id}

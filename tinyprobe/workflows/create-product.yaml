@@ -1,0 +1,96 @@
+name: Create a product
+description: >-
+  POST /products: a product that the workflow creates and reads back by the id it saved, and the bodies that are
+  refused. The shop cannot delete a product yet (stage 5), so each run adds one, in the kitchen, at a price outside the
+  ranges that the Products workflow filters on; it lasts until the shop stops.
+import:
+  - ../api/shop.yaml
+
+variables:
+  productName: "tinyprobe moka pot ${$randomString}"       # one value for the whole run
+  refusedName: "tinyprobe refused tent ${$randomString}"
+
+steps:
+  - name: A new product is created, with its location
+    call: create_product
+    with:
+      name: ${productName}
+      category: Kitchen
+      price: 29.9
+      stock: 5
+    expect:
+      status: 201
+      headers:
+        Content-Type: { contains: application/json }
+        Location: { matches: '^/products/[0-9]+$' }
+      body:
+        $: { schema: ../schemas/product-page.json#/$defs/Product }
+        $.id: { gt: 8 }
+        $.name: ${productName}
+        $.category: kitchen
+        $.price: 29.9
+        $.currency: EUR
+        $.stock: 5
+    save:
+      productId: $.id
+
+  - name: The new product is read back by its id
+    call: get_product
+    with:
+      id: ${productId}
+    expect:
+      status: 200
+      body:
+        $.id: ${productId}
+        $.name: ${productName}
+        $.category: kitchen
+
+  - name: The new product is found by its name, once
+    call: list_products
+    with:
+      q: ${productName}
+    expect:
+      status: 200
+      body:
+        $.total: 1
+        $.items[0].id: ${productId}
+
+  - name: Values that break the rules are refused with the field in error
+    call: create_product
+    for_each:
+      - { name: null, category: kitchen, price: 10, errors: { name: [The name is required.] } }
+      - { name: "   ", category: kitchen, price: 10, errors: { name: [The name is required.] } }
+      - { name: "${refusedName}", category: camping, price: 10, errors: { category: ["The category is one of kitchen, coffee, outdoor."] } }
+      - { name: "${refusedName}", category: outdoor, price: 0, errors: { price: [The price is above 0.] } }
+      - { name: "${refusedName}", category: outdoor, price: 9.999, errors: { price: [The price has at most two decimals.] } }
+      - { name: "${refusedName}", category: outdoor, price: 10, currency: USD, errors: { currency: [The shop sells in EUR only.] } }
+      - { name: "${refusedName}", category: outdoor, price: 10, stock: -1, errors: { stock: [The stock is 0 or more.] } }
+    expect:
+      status: 422
+      headers:
+        Content-Type: { contains: application/problem+json }
+      body:
+        $.status: 422
+        $.errors: ${errors}
+
+  - name: A value of the wrong type is refused with a problem body
+    call: create_product
+    for_each:
+      - { name: "${refusedName}", category: outdoor, price: cheap }
+      - { name: "${refusedName}", category: outdoor, price: 10, stock: 1.5 }
+    expect:
+      status: 400
+      headers:
+        Content-Type: { contains: application/problem+json }
+      body:
+        $.status: 400
+
+  - name: A refused product is not created
+    call: list_products
+    with:
+      q: ${refusedName}
+    expect:
+      status: 200
+      body:
+        $.total: 0
+        $.items: []
